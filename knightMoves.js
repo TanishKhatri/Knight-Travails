@@ -32,18 +32,48 @@ function posIncludes(arr1, arr2) {
 
 function knightMoves(init, final) {
   let Q = [];
-  let path = [];
-  let visited = [];
+  let visited = [init];
+  let parentGraph = [];
+  let output = "";
   Q.push(init);
-  while (Q.length !== 0) {
-    let curr = Q.shift();
-    path.push(curr);
-    if (posEquals(curr, final)) {
-      return path;
-    }
-    visited.push(curr);
-    Q.push(...possibleMoves(curr, visited));
+  if (posEquals(init, final)) {
+    output = `You are already here:\n[${init}]`;
+    return output;
   }
-}
 
-console.log(knightMoves([0,0], [0,4]));
+  outerloop: while (Q.length !== 0) {
+    let curr = Q.shift();
+    let pM = possibleMoves(curr, visited);
+    for (let move of pM) {
+      parentGraph.push([curr, move]);
+      visited.push(move);
+      if (posEquals(move, final)) {
+        break outerloop;
+      }
+    }
+    Q.push(...pM);
+  }
+
+  let shortestPath = shortestPathFromParentGraph(parentGraph);
+  output += `You made it in ${shortestPath.length - 1} moves! Here's your path:\n`
+  for (let pos of shortestPath) {
+    output += `[${pos}]\n`;
+  }
+  return output;
+}
+console.log(knightMoves([0,0],[4,4]));
+
+function shortestPathFromParentGraph(graph) {
+  let path = [];
+  let traversal = graph[graph.length - 1];
+  path.push(traversal[1]);
+  for (let i = graph.length - 1; i >= 0; i--) {
+    let parent = traversal[0];
+    if (graph[i][1] === parent) {
+      traversal = graph[i];
+      path.push(traversal[1]);
+    }
+  }
+  path.push(traversal[0]);
+  return path.reverse();
+}
