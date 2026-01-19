@@ -1,7 +1,5 @@
 const BOARD_SIZE = 8
 
-let visited = [[5,2], [6,3], [3,2]];
-
 function possibleMoves(pos, visited) {
   let x = pos[0];
   let y = pos[1];
@@ -22,6 +20,10 @@ function possibleMoves(pos, visited) {
   })
 }
 
+function posEquals(pos1, pos2) {
+  return (pos1[0] === pos2[0]) && (pos1[1] === pos2[1]);
+}
+
 function posIncludes(arr1, arr2) {
   return arr1.some((pos) => {
     return pos[0] === arr2[0] && pos[1] === arr2[1];
@@ -29,5 +31,19 @@ function posIncludes(arr1, arr2) {
 }
 
 function knightMoves(init, final) {
-
+  let Q = [];
+  let path = [];
+  let visited = [];
+  Q.push(init);
+  while (Q.length !== 0) {
+    let curr = Q.shift();
+    path.push(curr);
+    if (posEquals(curr, final)) {
+      return path;
+    }
+    visited.push(curr);
+    Q.push(...possibleMoves(curr, visited));
+  }
 }
+
+console.log(knightMoves([0,0], [0,4]));
